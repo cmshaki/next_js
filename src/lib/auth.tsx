@@ -7,13 +7,15 @@ const REFRESH_TOKEN_NAME = "auth-refresh-token";
 
 export const getAccessToken = async (): Promise<string | undefined> => {
   // api request
-  const myAuthToken = (await cookies()).get(ACCESS_TOKEN_NAME);
+  const cookieStore = await cookies();
+  const myAuthToken = cookieStore.get(ACCESS_TOKEN_NAME);
   return myAuthToken?.value;
 };
 
 export const getRefreshToken = async (): Promise<string | undefined> => {
   // api request
-  const myAuthToken = (await cookies()).get(REFRESH_TOKEN_NAME);
+  const cookieStore = await cookies();
+  const myAuthToken = cookieStore.get(REFRESH_TOKEN_NAME);
   return myAuthToken?.value;
 };
 
@@ -21,7 +23,8 @@ export const setAccessToken = async (
   authAccessToken: string,
 ): Promise<ResponseCookies> => {
   // login
-  return (await cookies()).set({
+  const cookieStore = await cookies();
+  return cookieStore.set({
     name: ACCESS_TOKEN_NAME,
     value: authAccessToken,
     httpOnly: true, // limit client side js
@@ -35,7 +38,8 @@ export const setRefreshToken = async (
   authRefreshToken: string,
 ): Promise<ResponseCookies> => {
   // login
-  return (await cookies()).set({
+  const cookieStore = await cookies();
+  return cookieStore.set({
     name: REFRESH_TOKEN_NAME,
     value: authRefreshToken,
     httpOnly: true, // limit client side js
@@ -47,6 +51,7 @@ export const setRefreshToken = async (
 
 export const deleteTokens = async (): Promise<undefined> => {
   // logout
-  (await cookies()).delete(ACCESS_TOKEN_NAME);
-  (await cookies()).delete(REFRESH_TOKEN_NAME);
+  const cookieStore = await cookies();
+  cookieStore.delete(ACCESS_TOKEN_NAME);
+  cookieStore.delete(REFRESH_TOKEN_NAME);
 };

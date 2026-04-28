@@ -1,54 +1,42 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { LoginForm } from "@/components/login-form";
+import { useAuth } from "@/components/providers/authProvider";
+import { GalleryVerticalEndIcon } from "lucide-react";
+import { useEffect, useState } from "react";
 
-// const LOGIN_URL = "http://localhost:8001/api/token/pair";
-const LOGIN_URL = "/api/login/";
+export default function Page() {
+  const [hydrated, setHydrated] = useState(0);
+  const auth = useAuth();
 
-const Page = () => {
-  const router = useRouter();
+  useEffect(() => {
+    setHydrated(1);
+  }, []);
 
-  const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const formData = new FormData(event.target);
-    const objectFromForm = Object.fromEntries(formData);
-    const jsonData = JSON.stringify(objectFromForm);
-    const requestOptions = {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: jsonData,
-    };
-    const response = await fetch(LOGIN_URL, requestOptions);
-    if (response.ok) {
-      router.replace("/");
+  useEffect(() => {
+    if (hydrated == 1 && !auth.isAuthenticated) {
+      setHydrated(2);
+    } else {
+      auth.redirectHome();
     }
-  };
-  return (
-    <div className="h-[95vh]">
-      <div className="max-w-md mx-auto py-5">
-        <h1>Login Here</h1>
-        <form onSubmit={handleSubmit}>
-          <input
-            type="text"
-            name="username"
-            id="user"
-            placeholder="Your Username"
-            required
-          />
-          <input
-            type="password"
-            name="password"
-            id="pass"
-            placeholder="Your Password"
-            required
-          />
-          <button type="submit">Login</button>
-        </form>
-      </div>
-    </div>
-  );
-};
+  }, [hydrated]);
 
-export default Page;
+  if (hydrated === 2) {
+    return (
+      <div className="flex min-h-svh flex-col items-center justify-center gap-6 bg-muted p-6 md:p-10">
+        <div className="flex w-full max-w-sm flex-col gap-6">
+          <a
+            href="#"
+            className="flex items-center gap-2 self-center font-medium"
+          >
+            <div className="flex size-6 items-center justify-center rounded-md bg-primary text-primary-foreground">
+              <GalleryVerticalEndIcon className="size-4" />
+            </div>
+            Acme Inc.
+          </a>
+          <LoginForm />
+        </div>
+      </div>
+    );
+  }
+}
