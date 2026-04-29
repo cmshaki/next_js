@@ -43,7 +43,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const invalidNextUrl = ["/login", "/logout"];
     const nextUrlValid =
       nextUrl && nextUrl.startsWith("/") && !invalidNextUrl.includes(nextUrl);
-    console.log("nextUrlValid", nextUrlValid);
     if (nextUrlValid) {
       router.replace(nextUrl);
       return;
@@ -73,7 +72,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       const invalidNextUrl = ["/login", "/logout"];
       const nextUrlValid =
         nextUrl && nextUrl.startsWith("/") && !invalidNextUrl.includes(nextUrl);
-      console.log("nextUrlValid", nextUrlValid);
       if (nextUrlValid) {
         router.replace(nextUrl);
         return;

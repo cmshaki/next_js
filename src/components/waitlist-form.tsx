@@ -16,10 +16,14 @@ export function WaitlistForm({
   ...props
 }: React.ComponentProps<"div">) {
   const [message, setMessage] = useState("");
+  const [errors, setErrors] = useState({});
   const [error, setError] = useState("");
 
   const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
+    setMessage("");
+    setErrors({});
+    setError("");
     const formData = new FormData(event.target);
     const objectFromForm = Object.fromEntries(formData);
     const jsonData = JSON.stringify(objectFromForm);
@@ -31,10 +35,14 @@ export function WaitlistForm({
       body: jsonData,
     };
     const response = await fetch(WAITLIST_API_URL, requestOptions);
-    if (response.ok) {
+    if (response.status == 201 || response.status == 200) {
       setMessage("Thank you for joining");
     } else {
-      setError("There was an error with your request. Please try again");
+      const data = await response.json();
+      setErrors(data);
+      if (!data.email) {
+        setError("There was an error with your request. Please try again");
+      }
     }
   };
 
@@ -46,17 +54,40 @@ export function WaitlistForm({
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit}>
-            <div>{(message && message) || (error && error)}</div>
+            {message && (
+              <div className="rounded-md bg-accent p-3 font-semibold text-sm">
+                {message}
+              </div>
+            )}
+            {error && (
+              <div className="rounded-md text-white bg-detructive p-3 font-semibold text-sm">
+                {error}
+              </div>
+            )}
             <FieldGroup>
               <Field>
                 <FieldLabel htmlFor="email">Your email</FieldLabel>
-                <Input
-                  id="email"
-                  type="email"
-                  name="email"
-                  placeholder="email"
-                  required
-                />
+                <div
+                  className={
+                    errors?.email &&
+                    "rounded-lg border space-y-4 border-destructive"
+                  }
+                >
+                  <Input
+                    id="email"
+                    type="email"
+                    name="email"
+                    placeholder="email"
+                    required
+                  />
+                  {errors?.email && (
+                    <div className="p-1 text-sm bg-destructive text-center text-white">
+                      {errors.email.map(({ message }, idx) => {
+                        return message && <p key={`err-${idx}`}>{message}</p>;
+                      })}
+                    </div>
+                  )}
+                </div>
               </Field>
               <Field>
                 <Button type="submit">Join Waitlist</Button>
