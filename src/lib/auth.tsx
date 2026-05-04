@@ -1,7 +1,7 @@
 import { ResponseCookies } from "next/dist/compiled/@edge-runtime/cookies";
 import { cookies } from "next/headers";
 
-const TOKEN_AGE = 60 * 60;
+const TOKEN_AGE = 60 * 60 - 120;
 const ACCESS_TOKEN_NAME = "auth-access-token";
 const REFRESH_TOKEN_NAME = "auth-refresh-token";
 const USERNAME = "auth-username";

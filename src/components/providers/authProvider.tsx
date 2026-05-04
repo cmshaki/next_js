@@ -83,7 +83,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
   };
   const redirectDashboard = () => {
-    console.log("This is isAuthenticated: ", isAuthenticated);
     if (isAuthenticated) {
       router.replace("/dashboard");
     }
