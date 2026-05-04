@@ -17,7 +17,8 @@ export default function Page() {
     if (hydrated == 1 && !auth.isAuthenticated) {
       setHydrated(2);
     } else {
-      auth.redirectHome();
+      // auth.redirectHome();
+      setHydrated(2);
     }
   }, [hydrated]);
 

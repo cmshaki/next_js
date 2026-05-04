@@ -27,7 +27,7 @@ const fetcher = async (url: string) => {
   }
   return res.json();
 };
-const WAITLISTS_API_URL = "api/waitlists/";
+const WAITLISTS_API_URL = "api/waitlist/";
 
 export const WaitlistTable = () => {
   const router = useRouter();
@@ -37,7 +37,7 @@ export const WaitlistTable = () => {
   useEffect(() => {
     if (error?.status === 401) {
       // Redirect to login page
-      auth.loginRequiredRedirect();
+      // auth.loginRequiredRedirect();
     }
   }, [auth, error]);
 
@@ -58,7 +58,7 @@ export const WaitlistTable = () => {
           <TableRow
             key={`trw-${id}`}
             className="hover:cursor-pointer"
-            onClick={(e) => router.push(`/waitlists/${id}`)}
+            onClick={(e) => router.push(`/waitlist/${id}`)}
           >
             <TableCell>{id}</TableCell>
             <TableCell>{email}</TableCell>

@@ -1,8 +1,8 @@
 import { getAccessToken } from "@/lib/auth";
 
 export default class ApiProxy {
-  static async getHeaders(requireAuth) {
-    let headers: HeadersInit = {
+  static async getHeaders(requireAuth: boolean) {
+    const headers: HeadersInit = {
       "Content-Type": "application/json",
       Accept: "application/json",
     };
@@ -13,7 +13,7 @@ export default class ApiProxy {
     return headers;
   }
 
-  static async handleFetch(endpoint, requestOptions) {
+  static async handleFetch(endpoint: string, requestOptions: object) {
     let data = {},
       status = 500;
     try {
@@ -26,9 +26,9 @@ export default class ApiProxy {
     }
     return { data, status };
   }
-  static async post(endpoint, object, requireAuth) {
+  static async post(endpoint: string, body: object, requireAuth: boolean) {
     const headers = await this.getHeaders(requireAuth);
-    const jsonData = JSON.stringify(object);
+    const jsonData = JSON.stringify(body);
     const requestOptions = {
       method: "POST",
       headers,
@@ -37,7 +37,7 @@ export default class ApiProxy {
     return await this.handleFetch(endpoint, requestOptions);
   }
 
-  static async get(endpoint, requireAuth) {
+  static async get(endpoint: string, requireAuth: boolean) {
     const headers = await this.getHeaders(requireAuth);
     const requestOptions = {
       method: "GET",

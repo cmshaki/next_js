@@ -15,7 +15,7 @@ const Page = () => {
 
   useEffect(() => {
     if (hydrated === 1 && !auth.isAuthenticated) {
-      auth.loginRequiredRedirect();
+      // auth.loginRequiredRedirect();
     } else if (hydrated === 1 && auth.isAuthenticated) {
       setHydrated(2);
     }
@@ -35,6 +35,7 @@ const Page = () => {
       auth.logout();
     }
   };
+
   if (hydrated === 2) {
     return (
       <div className="h-[95vh]">

@@ -7,7 +7,9 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/components/providers/themeProvider";
 
 import { cn } from "@/lib/utils";
-import { SidebarProvider } from "@/components/ui/sidebar";
+import { Suspense } from "react";
+import Navbar from "@/components/navbar";
+import { LoaderPinwheel } from "lucide-react";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -40,14 +42,7 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <SidebarProvider
-          style={
-            {
-              "--sidebar-width": "calc(var(--spacing) * 72)",
-              "--header-height": "calc(var(--spacing) * 12)",
-            } as React.CSSProperties
-          }
-        >
+        <Suspense fallback={<LoaderPinwheel />}>
           <ThemeProvider
             attribute="class"
             defaultTheme="system"
@@ -55,10 +50,13 @@ export default function RootLayout({
             disableTransitionOnChange
           >
             <TooltipProvider>
-              <AuthProvider>{children}</AuthProvider>
+              <AuthProvider>
+                <Navbar />
+                {children}
+              </AuthProvider>
             </TooltipProvider>
           </ThemeProvider>
-        </SidebarProvider>
+        </Suspense>
       </body>
     </html>
   );

@@ -1,9 +1,10 @@
 import { ResponseCookies } from "next/dist/compiled/@edge-runtime/cookies";
 import { cookies } from "next/headers";
 
-const TOKEN_AGE = 3600;
+const TOKEN_AGE = 60 * 60;
 const ACCESS_TOKEN_NAME = "auth-access-token";
 const REFRESH_TOKEN_NAME = "auth-refresh-token";
+const USERNAME = "auth-username";
 
 export const getAccessToken = async (): Promise<string | undefined> => {
   // api request
@@ -19,6 +20,13 @@ export const getRefreshToken = async (): Promise<string | undefined> => {
   return myAuthToken?.value;
 };
 
+export const getUser = async (): Promise<string | undefined> => {
+  // api request
+  const cookieStore = await cookies();
+  const user = cookieStore.get(USERNAME);
+  return user?.value;
+};
+
 export const setAccessToken = async (
   authAccessToken: string,
 ): Promise<ResponseCookies> => {
@@ -29,7 +37,7 @@ export const setAccessToken = async (
     value: authAccessToken,
     httpOnly: true, // limit client side js
     sameSite: "strict",
-    secure: process.env.NODE_ENV !== "development",
+    secure: process.env.NODE_ENV == "production",
     maxAge: TOKEN_AGE,
   });
 };
@@ -45,7 +53,20 @@ export const setRefreshToken = async (
     httpOnly: true, // limit client side js
     sameSite: "strict",
     secure: process.env.NODE_ENV !== "development",
-    maxAge: TOKEN_AGE,
+    maxAge: TOKEN_AGE * 24 * 30,
+  });
+};
+
+export const setUser = async (username: string): Promise<ResponseCookies> => {
+  // login
+  const cookieStore = await cookies();
+  return cookieStore.set({
+    name: USERNAME,
+    value: username,
+    httpOnly: true, // limit client side js
+    sameSite: "strict",
+    secure: process.env.NODE_ENV !== "development",
+    maxAge: TOKEN_AGE * 24 * 30,
   });
 };
 
@@ -54,4 +75,5 @@ export const deleteTokens = async (): Promise<undefined> => {
   const cookieStore = await cookies();
   cookieStore.delete(ACCESS_TOKEN_NAME);
   cookieStore.delete(REFRESH_TOKEN_NAME);
+  cookieStore.delete(USERNAME);
 };

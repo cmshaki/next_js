@@ -10,7 +10,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { useState } from "react";
 
-const WAITLIST_API_URL = "/api/waitlists/";
+const WAITLIST_API_URL = "/api/waitlist/";
+
 export function WaitlistForm({
   className,
   ...props

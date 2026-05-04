@@ -1,5 +1,5 @@
 import { DJANGO_API_ENDPOINT } from "@/config/defaults";
-import { setAccessToken, setRefreshToken } from "@/lib/auth";
+import { setAccessToken, setRefreshToken, setUser } from "@/lib/auth";
 import { NextResponse } from "next/server";
 
 const DJANGO_API_LOGIN_URL = `${DJANGO_API_ENDPOINT}/token/pair`;
@@ -19,6 +19,7 @@ export const POST = async (request: Request): Promise<NextResponse> => {
     const { username, access, refresh } = data;
     await setAccessToken(access);
     await setRefreshToken(refresh);
+    await setUser(username);
     return NextResponse.json({ loggedIn: true, username }, { status: 200 });
   }
   return NextResponse.json({ loggedIn: false, ...data }, { status: 400 });
