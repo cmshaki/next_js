@@ -6,8 +6,8 @@ const VERIFY_TOKEN_URL = `${process.env.NODE_ENV == "development" ? "http://loca
 const REDIRECT_TO_DASHBOARD = "/dashboard";
 const REDIRECT_TO_LOGIN = "/login";
 
-const setCookie = (response: NextResponse): NextResponse => {
-  response.cookies.set("is-verified", "1", {
+const setCookie = (response: NextResponse, value: string): NextResponse => {
+  response.cookies.set("is-verified", value, {
     httpOnly: true,
     secure: false,
     sameSite: "lax",
@@ -18,6 +18,7 @@ const setCookie = (response: NextResponse): NextResponse => {
 const redirectToLogin = (request: NextRequest): NextResponse => {
   let response;
   const path = request.nextUrl.pathname;
+  const isVerified = request.cookies.get("is-verified");
   if (path.match("/((dashboard|logout|waitlist).*)")) {
     const responsePath =
       !path.includes("/logout") && !path.includes("/login")
@@ -29,13 +30,15 @@ const redirectToLogin = (request: NextRequest): NextResponse => {
   } else {
     response = NextResponse.next();
   }
-  return setCookie(response);
+  if (isVerified) {
+    return setCookie(response, "");
+  }
+  return response;
 };
 
 const redirectToDashOrNextUrl = (request: NextRequest): NextResponse => {
   let response;
   const path = request.nextUrl.pathname;
-  console.log("This is the path: ", path);
   if (path.match("/((dashboard|logout|waitlist).*)")) {
     response = NextResponse.next();
   } else {
@@ -44,7 +47,7 @@ const redirectToDashOrNextUrl = (request: NextRequest): NextResponse => {
       new URL(nextUrl || REDIRECT_TO_DASHBOARD, request.url),
     );
   }
-  return setCookie(response);
+  return setCookie(response, "1");
 };
 
 export const proxy = async (request: NextRequest) => {
@@ -58,11 +61,8 @@ export const proxy = async (request: NextRequest) => {
     }
     return redirectToLogin(request);
   }
-  if (token && isVerified == "1") {
+  if (token && isVerified) {
     return redirectToDashOrNextUrl(request);
-  }
-  if (!token) {
-    request.cookies.delete("is-verified");
   }
   return redirectToLogin(request);
 };
