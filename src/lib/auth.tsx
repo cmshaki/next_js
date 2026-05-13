@@ -1,29 +1,31 @@
+import {
+  COOKIE_AUTH_ACCESS_TOKEN,
+  COOKIE_AUTH_REFRESH_TOKEN,
+  COOKIE_AUTH_USERNAME,
+} from "@/config/defaults";
 import { ResponseCookies } from "next/dist/compiled/@edge-runtime/cookies";
 import { cookies } from "next/headers";
 
 const TOKEN_AGE = 60 * 60 - 120;
-const ACCESS_TOKEN_NAME = "auth-access-token";
-const REFRESH_TOKEN_NAME = "auth-refresh-token";
-const USERNAME = "auth-username";
 
 export const getAccessToken = async (): Promise<string | undefined> => {
   // api request
   const cookieStore = await cookies();
-  const myAuthToken = cookieStore.get(ACCESS_TOKEN_NAME);
+  const myAuthToken = cookieStore.get(COOKIE_AUTH_ACCESS_TOKEN);
   return myAuthToken?.value;
 };
 
 export const getRefreshToken = async (): Promise<string | undefined> => {
   // api request
   const cookieStore = await cookies();
-  const myAuthToken = cookieStore.get(REFRESH_TOKEN_NAME);
+  const myAuthToken = cookieStore.get(COOKIE_AUTH_REFRESH_TOKEN);
   return myAuthToken?.value;
 };
 
 export const getUser = async (): Promise<string | undefined> => {
   // api request
   const cookieStore = await cookies();
-  const user = cookieStore.get(USERNAME);
+  const user = cookieStore.get(COOKIE_AUTH_USERNAME);
   return user?.value;
 };
 
@@ -33,7 +35,7 @@ export const setAccessToken = async (
   // login
   const cookieStore = await cookies();
   return cookieStore.set({
-    name: ACCESS_TOKEN_NAME,
+    name: COOKIE_AUTH_ACCESS_TOKEN,
     value: authAccessToken,
     httpOnly: true, // limit client side js
     sameSite: "strict",
@@ -48,7 +50,7 @@ export const setRefreshToken = async (
   // login
   const cookieStore = await cookies();
   return cookieStore.set({
-    name: REFRESH_TOKEN_NAME,
+    name: COOKIE_AUTH_REFRESH_TOKEN,
     value: authRefreshToken,
     httpOnly: true, // limit client side js
     sameSite: "strict",
@@ -61,7 +63,7 @@ export const setUser = async (username: string): Promise<ResponseCookies> => {
   // login
   const cookieStore = await cookies();
   return cookieStore.set({
-    name: USERNAME,
+    name: COOKIE_AUTH_USERNAME,
     value: username,
     httpOnly: true, // limit client side js
     sameSite: "strict",
@@ -73,7 +75,7 @@ export const setUser = async (username: string): Promise<ResponseCookies> => {
 export const deleteTokens = async (): Promise<undefined> => {
   // logout
   const cookieStore = await cookies();
-  cookieStore.delete(ACCESS_TOKEN_NAME);
-  cookieStore.delete(REFRESH_TOKEN_NAME);
-  cookieStore.delete(USERNAME);
+  cookieStore.delete(COOKIE_AUTH_ACCESS_TOKEN);
+  cookieStore.delete(COOKIE_AUTH_REFRESH_TOKEN);
+  cookieStore.delete(COOKIE_AUTH_USERNAME);
 };

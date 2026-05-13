@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useState } from "react";
+import { mutate } from "swr";
 
 const WAITLIST_API_URL = "/api/waitlist/";
 
@@ -38,6 +39,7 @@ export function WaitlistForm({
     const response = await fetch(WAITLIST_API_URL, requestOptions);
     if (response.status == 201 || response.status == 200) {
       setMessage("Thank you for joining");
+      mutate("/api/waitlist");
     } else {
       const data = await response.json();
       setErrors(data);

@@ -8,7 +8,6 @@ import { ThemeProvider } from "@/components/providers/themeProvider";
 
 import { cn } from "@/lib/utils";
 import { Suspense } from "react";
-import Navbar from "@/components/navbar";
 import { LoaderPinwheel } from "lucide-react";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
@@ -50,10 +49,7 @@ export default function RootLayout({
             disableTransitionOnChange
           >
             <TooltipProvider>
-              <AuthProvider>
-                <Navbar />
-                {children}
-              </AuthProvider>
+              <AuthProvider>{children}</AuthProvider>
             </TooltipProvider>
           </ThemeProvider>
         </Suspense>

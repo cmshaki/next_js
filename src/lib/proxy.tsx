@@ -1,11 +1,14 @@
 import { getAccessToken } from "@/lib/auth";
 
 export default class ApiProxy {
-  static async getHeaders(requireAuth: boolean) {
+  static async getHeaders(requireAuth: boolean = false): Promise<HeadersInit> {
     const headers: HeadersInit = {
       "Content-Type": "application/json",
       Accept: "application/json",
     };
+    if (!requireAuth) {
+      return headers;
+    }
     const authToken = await getAccessToken();
     if (authToken && requireAuth) {
       headers["Authorization"] = `Bearer ${authToken}`;

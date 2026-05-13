@@ -13,7 +13,6 @@ import {
 import Logo from "@/components/logo";
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { useAuth } from "./providers/authProvider";
 
 type NavigationItem = {
   title: string;
@@ -40,28 +39,12 @@ const navigationData: NavigationItem = [
 ];
 
 const Navbar = () => {
-  const [hydrated, setHydrated] = useState(0);
-  const [showNavbar, setShowNavbar] = useState(0);
-  const pathname = usePathname();
   const router = useRouter();
-  const auth = useAuth();
-
-  useEffect(() => {
-    setHydrated(1);
-  }, []);
-
-  useEffect(() => {
-    if (hydrated == 1 && !pathname.includes("dashboard")) {
-      setHydrated(2);
-      setShowNavbar(1);
-    }
-  }, [hydrated]);
 
   const handleClick = (e: MouseEvent, href) => {
     e.preventDefault();
     router.replace(href);
   };
-  if (!showNavbar) return null;
   return (
     <header className="bg-background sticky top-0 z-50">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-8 px-4 py-7 sm:px-6">

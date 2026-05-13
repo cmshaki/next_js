@@ -43,9 +43,7 @@ export function LoginForm({
       data = await response.json();
     } catch (error) {}
     if (response.ok) {
-      auth.login(data?.username);
-    } else {
-      console.log(await response.json());
+      auth.login();
     }
   };
 

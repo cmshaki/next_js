@@ -1,15 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import ApiProxy from "./app/api/proxy";
-import { access } from "fs";
-import { deleteTokens, setAccessToken, setRefreshToken } from "./lib/auth";
+import ApiProxy from "./lib/proxy";
+import { COOKIE_AUTH_REFRESH_TOKEN, NEXT_BASE_URL } from "./config/defaults";
+import { deleteTokens } from "./lib/auth";
 
 const IS_VERIFIED = "is-verified";
-const AUTH_ACCESS_TOKEN = "auth-access-token";
-const AUTH_USERNAME = "auth-username";
-const AUTH_REFRESH_TOKEN = "auth-refresh-token";
-const VERIFY_TOKEN_URL = `${process.env.NODE_ENV == "development" ? "http://localhost:3000" : "https://home.com"}/api/tokens/verify`;
-const REFRESH_TOKEN_URL = `${process.env.NODE_ENV == "development" ? "http://localhost:3000" : "https://home.com"}/api/tokens/refresh`;
-
+const VERIFY_TOKEN_URL = `${NEXT_BASE_URL}/api/tokens/verify`;
 const REDIRECT_TO_DASHBOARD = "/dashboard";
 const REDIRECT_TO_LOGIN = "/login";
 
@@ -20,7 +15,7 @@ const setCookie = (
 ): NextResponse => {
   response.cookies.set(name, value, {
     httpOnly: true,
-    secure: false,
+    secure: process.env.NODE_ENV == "production",
     sameSite: "lax",
   });
   return response;
@@ -28,14 +23,14 @@ const setCookie = (
 
 const redirectToLogin = (
   request: NextRequest,
-  refreshCookies: boolean = false,
+  token: string | undefined,
 ): NextResponse => {
   let response;
   const path = request.nextUrl.pathname;
   const isVerified = request.cookies.get(IS_VERIFIED);
   if (path.match("/((dashboard|logout|waitlist).*)")) {
     const responsePath =
-      !path.includes("/logout") && !path.includes("/login")
+      !path.includes("/logout") && !path.includes("/login") && path != "/"
         ? "?next=" + path
         : "";
     response = NextResponse.redirect(
@@ -44,21 +39,15 @@ const redirectToLogin = (
   } else {
     response = NextResponse.next();
   }
-  if (refreshCookies) {
-    deleteTokens();
-  }
-  if (isVerified) {
+  if (!token) {
     return setCookie(response, IS_VERIFIED, "");
   }
-  return response;
+  return setCookie(response, IS_VERIFIED, "1");
 };
 
 const redirectToDashOrNextUrl = (
   request: NextRequest,
-  refreshCookies: boolean = false,
-  access?: string,
-  refresh?: string,
-  user?: string,
+  token: string | undefined,
 ): NextResponse => {
   let response;
   const path = request.nextUrl.pathname;
@@ -71,48 +60,28 @@ const redirectToDashOrNextUrl = (
       new URL(nextUrl || REDIRECT_TO_DASHBOARD, request.url),
     );
   }
-  if (isVerified) {
+  if (!token) {
     return setCookie(response, IS_VERIFIED, "");
   }
-  if (refreshCookies) {
-    setAccessToken(access);
-    setRefreshToken(refresh);
-  }
-  return response;
+  return setCookie(response, IS_VERIFIED, "1");
 };
 
 export const proxy = async (request: NextRequest) => {
-  const accessToken = request.cookies.get(AUTH_ACCESS_TOKEN)?.value;
-  const refreshToken = request.cookies.get(AUTH_REFRESH_TOKEN)?.value;
+  const token = request.cookies.get(COOKIE_AUTH_REFRESH_TOKEN)?.value;
   const isVerified = request.cookies.get(IS_VERIFIED)?.value;
-  const user = request.cookies.get(AUTH_USERNAME)?.value;
 
-  if (accessToken || refreshToken) {
-    const { status } = await ApiProxy.post(
-      VERIFY_TOKEN_URL,
-      { token: accessToken },
-      false,
-    );
+  if (token && !isVerified) {
+    const { status } = await ApiProxy.post(VERIFY_TOKEN_URL, { token }, false);
     if (status == 200) {
-      return redirectToDashOrNextUrl(request);
-    } else {
-      const { data, status } = await ApiProxy.post(
-        REFRESH_TOKEN_URL,
-        { refresh: refreshToken },
-        false,
-      );
-      if (status == 200) {
-        const { refresh, access } = data;
-        return redirectToDashOrNextUrl(request, true, access, refresh, user);
-      } else {
-        return redirectToLogin(request, false, "", "", "");
-      }
+      return redirectToDashOrNextUrl(request, token);
     }
+    deleteTokens();
+    return redirectToLogin(request, token);
   }
-  if (refreshToken && isVerified) {
-    return redirectToDashOrNextUrl(request);
+  if (token && isVerified) {
+    return redirectToDashOrNextUrl(request, token);
   }
-  return redirectToLogin(request);
+  return redirectToLogin(request, token);
 };
 
 export const config = {

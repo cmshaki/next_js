@@ -4,39 +4,48 @@ import useSWR from "swr";
 import { useAuth } from "@/components/providers/authProvider";
 import { ThemeToggleButton } from "@/components/theme-toggle-button";
 import { useEffect, useState } from "react";
+import Navbar from "@/components/navbar";
 
-const fetcher = (...args) => fetch(...args).then((res) => res.json());
+const USER_URL = "/api/user";
+
+const fetcher = async (url) => {
+  const res = await fetch(url);
+  return await res.json();
+};
 
 export default function Home() {
   const [hydrated, setHydrated] = useState(0);
   const auth = useAuth();
 
+  const { data, mutate } = useSWR(USER_URL, fetcher, {
+    revalidateOnMount: false,
+    revalidateOnFocus: false,
+  });
+
   useEffect(() => {
+    if (data?.loggedIn === undefined) {
+      mutate();
+    }
     setHydrated(1);
   }, []);
 
   useEffect(() => {
-    if (hydrated == 1) {
-      // auth.redirectDashboard();
+    if (hydrated == 1 && data?.loggedIn) {
+      auth.redirectDashboard();
+    } else if (hydrated == 1) {
       setHydrated(2);
     }
-  }, [hydrated]);
-
-  const { data, error, isLoading } = useSWR(
-    "http://localhost:8001/api/hello",
-    fetcher,
-  );
-  if (error) return <div>failed to load</div>;
-  if (isLoading) return <div>loading...</div>;
+  }, [hydrated, data]);
 
   if (hydrated == 2) {
     return (
       <>
+        <Navbar />
         <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
           <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-            <div>{auth.isAuthenticated ? "Hello User" : "Hello Guest"}</div>
+            {/* <div>{auth.isAuthenticated ? "Hello User" : "Hello Guest"}</div> */}
             <ThemeToggleButton />
-            <div>{JSON.stringify(data)}</div>
+            {/* <div>{JSON.stringify(data)}</div> */}
             <Image
               className="dark:invert"
               src="/next.svg"

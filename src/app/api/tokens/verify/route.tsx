@@ -2,13 +2,14 @@
 
 import { DJANGO_API_ENDPOINT } from "@/config/defaults";
 import { NextRequest, NextResponse } from "next/server";
-import ApiProxy from "../../proxy";
-import { getAccessToken, getRefreshToken } from "@/lib/auth";
+import ApiProxy from "../../../../lib/proxy";
+import { getAccessToken } from "@/lib/auth";
 
 const DJANGO_API_VERIFY_URL = `${DJANGO_API_ENDPOINT}/token/verify`;
-export const POST = async (request: NextRequest): Promise<NextResponse> => {
-  // const token = await getRefreshToken();
-  const { token } = await request.json();
+
+const verifyToken = async (
+  token: string | undefined | null,
+): Promise<NextResponse> => {
   if (!token) {
     return NextResponse.json({ loggedIn: false }, { status: 401 });
   }
@@ -18,7 +19,17 @@ export const POST = async (request: NextRequest): Promise<NextResponse> => {
     false,
   );
   if (status == 200) {
-    return NextResponse.json({}, { status });
+    return NextResponse.json({ loggedIn: true }, { status });
   }
   return NextResponse.json(data, { status });
+};
+export const GET = async (request: NextRequest): Promise<NextResponse> => {
+  const access = await getAccessToken();
+  const token = access;
+  return await verifyToken(token);
+};
+
+export const POST = async (request: NextRequest): Promise<NextResponse> => {
+  const { token } = await request.json();
+  return await verifyToken(token);
 };

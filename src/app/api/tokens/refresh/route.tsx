@@ -4,17 +4,15 @@ import { DJANGO_API_ENDPOINT } from "@/config/defaults";
 import {
   deleteTokens,
   getRefreshToken,
-  getUser,
   setAccessToken,
   setRefreshToken,
 } from "@/lib/auth";
-import { NextResponse } from "next/server";
-import ApiProxy from "../../proxy";
+import { NextRequest, NextResponse } from "next/server";
+import ApiProxy from "../../../../lib/proxy";
 
 const DJANGO_API_REFRESH_URL = `${DJANGO_API_ENDPOINT}/token/refresh`;
-export const POST = async (request: Request): Promise<NextResponse> => {
-  const savedRefToken = await getRefreshToken();
-  const { refresh } = await request.json();
+export const GET = async (request: NextRequest): Promise<NextResponse> => {
+  const refresh = await getRefreshToken();
   if (!refresh) {
     return NextResponse.json({ loggedIn: false }, { status: 400 });
   }
@@ -27,10 +25,9 @@ export const POST = async (request: Request): Promise<NextResponse> => {
     const { access, refresh } = data;
     await setAccessToken(access);
     await setRefreshToken(refresh);
-    // const username = await getUser();
-    // return NextResponse.json({ loggedIn: true, username }, { status });
-    return NextResponse.json(data, { status });
+    return NextResponse.json({ loggedIn: true }, { status });
+  } else if (status == 401) {
+    await deleteTokens();
   }
-  await deleteTokens();
-  return NextResponse.json({ loggedIn: false, ...data }, { status: 400 });
+  return NextResponse.json({ loggedIn: false, ...data }, { status });
 };

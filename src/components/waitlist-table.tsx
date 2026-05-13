@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/table";
 
 import { useEffect } from "react";
-import useSWR from "swr";
+import useSWR, { mutate } from "swr";
 import { useAuth } from "./providers/authProvider";
 import { useRouter } from "next/navigation";
 
@@ -27,19 +27,18 @@ const fetcher = async (url: string) => {
   }
   return res.json();
 };
-const WAITLISTS_API_URL = "api/waitlist/";
+const WAITLISTS_API_URL = "/api/waitlist";
+const VERIFY_ACCESS_TOKEN_URL = "/api/tokens/verify";
 
 export const WaitlistTable = () => {
   const router = useRouter();
   const { data, error, isLoading } = useSWR(WAITLISTS_API_URL, fetcher);
   const auth = useAuth();
-
   useEffect(() => {
-    if (error?.status === 401) {
-      // Redirect to login page
-      // auth.loginRequiredRedirect();
+    if (data === undefined) {
+      mutate(VERIFY_ACCESS_TOKEN_URL);
     }
-  }, [auth, error]);
+  }, [data]);
 
   if (error) return <div>failed to load</div>;
   if (isLoading) return <div>loading...</div>;

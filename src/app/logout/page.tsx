@@ -2,24 +2,36 @@
 
 import { useAuth } from "@/components/providers/authProvider";
 import { useEffect, useState } from "react";
+import useSWR from "swr";
 
 const LOGOUT_URL = "/api/logout/";
+const USER_URL = "/api/user";
+
+const fetcher = async (url) => {
+  const res = await fetch(url);
+  return await res.json();
+};
 
 const Page = () => {
   const [hydrated, setHydrated] = useState(0);
   const auth = useAuth();
+
+  const { data } = useSWR(USER_URL, fetcher, {
+    revalidateOnMount: false,
+    revalidateOnFocus: false,
+  });
 
   useEffect(() => {
     setHydrated(1);
   }, []);
 
   useEffect(() => {
-    if (hydrated === 1 && !auth.isAuthenticated) {
-      // auth.loginRequiredRedirect();
-    } else if (hydrated === 1 && auth.isAuthenticated) {
+    if (hydrated === 2 && !data?.loggedIn) {
+      auth.redirectToLogin();
+    } else if (hydrated === 1) {
       setHydrated(2);
     }
-  }, [hydrated]);
+  }, [hydrated, data]);
 
   const handleClick = async (event) => {
     event.preventDefault();
